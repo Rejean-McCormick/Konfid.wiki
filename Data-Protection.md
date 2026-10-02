@@ -1,36 +1,36 @@
-# Comment les données restent protégées
+# How Data Remains Protected
 
-La propriété la plus importante de Konfid n'est pas seulement de contrôler **qui peut accéder à une donnée**. C'est aussi de réduire le nombre d'endroits où cette donnée doit exister.
+Konfid's most important property is not only controlling **who can access data**. It is also reducing the number of places where that data needs to exist.
 
-## Principe : protéger sans absorber
+## Principle: protect without absorbing
 
-Konfid fonctionne comme un **plan de contrôle**, pas comme un data lake.
+Konfid operates as a **control plane**, not as a data lake.
 
-Lorsqu'une application demande une autorisation, Konfid a généralement besoin de connaître :
+When an application requests authorization, Konfid generally needs to know:
 
-- qui agit;
-- quelle action est demandée;
-- quelle classe de ressource est visée;
-- dans quel tenant/scope;
-- quel niveau d'assurance possède la session;
-- quelles politiques s'appliquent;
-- quel état de risque est connu.
+- who is acting;
+- what action is being requested;
+- what resource class is targeted;
+- within which tenant/scope;
+- what assurance level the session has;
+- which policies apply;
+- what risk state is known.
 
-Il n'a généralement **pas besoin du contenu protégé lui-même**.
+It generally **does not need the protected content itself**.
 
-## Exemple : lecture d'un dossier personnel
+## Example: reading a personal record
 
 ```text
-Donnée personnelle
+Personal data
        │
-       │ reste dans Konnaxion
+       │ remains in Konnaxion
        ▼
 ┌─────────────────┐
 │    Konnaxion    │
-│ dossier complet │
+│   full record   │
 └────────┬────────┘
          │
-         │ métadonnées de décision seulement
+         │ decision metadata only
          ▼
 ┌─────────────────┐
 │     Konfid      │
@@ -45,81 +45,81 @@ Donnée personnelle
          ▼
 ┌─────────────────┐
 │    Konnaxion    │
-│ applique local  │
+│ applies locally │
 └─────────────────┘
 ```
 
-Cette séparation signifie qu'une compromission du Control Plane n'implique pas automatiquement une copie de tous les dossiers métier.
+This separation means that a compromise of the Control Plane does not automatically imply a copy of every business record.
 
-## Matrice : ce qui traverse et ce qui ne traverse pas
+## Matrix: what crosses a boundary and what does not
 
-| Frontière | Ce qui peut traverser | Ce qui ne devrait pas traverser par défaut |
+| Boundary | What may cross | What should not cross by default |
 |---|---|---|
-| Application → Konfid | principal, action, classe de ressource, scope, contexte | document complet, dossier complet, corps de message |
-| IdP → application / Identity & Trust | subject stable, claims nécessaires, assurance | mot de passe utilisateur vers Konfid |
-| Konfid → Policy Runtime | contexte d'autorisation minimal | contenu métier arbitraire |
-| Konfid → Orgo | incident, action proposée, scope, résumé/digest | base applicative complète |
-| Overwatch → Response | RiskSignal, reasons, références | accès root, credential d'enforcement |
-| Konfid → Agent | commande typée, target, scope, expiry, decision ref | shell libre, secret global universel |
-| Application → Audit | événement sémantique, refs, digest | payload complet sauf nécessité explicite |
+| Application → Konfid | principal, action, resource class, scope, context | full document, full record, message body |
+| IdP → application / Identity & Trust | stable subject, required claims, assurance | user password sent to Konfid |
+| Konfid → Policy Runtime | minimal authorization context | arbitrary business content |
+| Konfid → Orgo | incident, proposed action, scope, summary/digest | full application database |
+| Overwatch → Response | RiskSignal, reasons, references | root access, enforcement credential |
+| Konfid → Agent | typed command, target, scope, expiry, decision ref | unrestricted shell, universal global secret |
+| Application → Audit | semantic event, refs, digest | full payload unless explicitly required |
 
-## Les métadonnées restent protégées
+## Metadata remains protected
 
-Même les métadonnées minimales peuvent être sensibles. Konfid les traite donc comme des données protégées :
+Even minimal metadata can be sensitive. Konfid therefore treats it as protected data:
 
-- scopes d'accès;
-- rôles;
-- historique de décisions;
+- access scopes;
+- roles;
+- decision history;
 - risk signals;
-- identité du principal;
-- approbations;
-- références d'incident.
+- principal identity;
+- approvals;
+- incident references.
 
-Elles sont elles-mêmes soumises à :
+It is itself subject to:
 
-- isolation par tenant;
-- contrôle d'accès;
-- rétention définie;
-- audit des lectures sensibles;
-- chiffrement approprié au déploiement;
-- minimisation;
-- suppression/pseudonymisation lorsque possible et autorisé.
+- tenant isolation;
+- access control;
+- defined retention;
+- auditing of sensitive reads;
+- encryption appropriate to the deployment;
+- minimization;
+- deletion/pseudonymization where possible and permitted.
 
-## Les preuves sensibles restent séparées
+## Sensitive evidence remains separate
 
-Une preuve forensique peut être trop sensible ou trop volumineuse pour circuler dans les événements.
+Forensic evidence may be too sensitive or too large to circulate inside events.
 
-Konfid utilise alors le pattern **Claim Check** :
+Konfid then uses the **Claim Check** pattern:
 
 ```text
 Evidence Store
-  [preuve sensible]
+  [sensitive evidence]
         │
-        ├── URI protégée
-        └── digest d'intégrité
+        ├── protected URI
+        └── integrity digest
               │
               ▼
-        événement Konfid
+        Konfid event
 ```
 
-L'événement peut prouver qu'une preuve existait et n'a pas été modifiée sans recopier son contenu partout.
+The event can prove that evidence existed and was not modified without copying its contents everywhere.
 
-## Pas de surveillance générale
+## No general-purpose surveillance
 
-Overwatch est destiné à reconnaître des comportements importants pour la sécurité, par exemple :
+Overwatch is intended to recognize behavior that matters for security, for example:
 
-- export massif inhabituel;
-- élévation de privilège;
-- accès anormalement large;
-- séquence d'opérations risquée;
-- utilisation d'un compte suspendu;
-- modification de politique critique.
+- unusual bulk export;
+- privilege escalation;
+- abnormally broad access;
+- risky sequence of operations;
+- use of a suspended account;
+- modification of a critical policy.
 
-Son but n'est pas de capturer tout ce qu'un utilisateur écrit, lit ou consulte.
+Its purpose is not to capture everything a user writes, reads, or views.
 
-## Data minimization par architecture
+## Data minimization by architecture
 
-La minimisation ne repose pas uniquement sur une règle documentaire. Elle est intégrée aux contrats eux-mêmes :
+Minimization does not rely only on a documentation rule. It is built into the contracts themselves:
 
 ```text
 AuthorizationRequest
@@ -131,28 +131,28 @@ AuthorizationRequest
   context
 ```
 
-Si une policy peut prendre une décision avec cette information, il n'existe aucune raison architecturale de transporter le document complet.
+If a policy can make a decision using this information, there is no architectural reason to transport the full document.
 
-## Dernière ligne de défense : le propriétaire de la donnée
+## Last line of defense: the data owner
 
-Même si Konfid répond `ALLOW`, le système qui possède la donnée applique encore sa propre validation locale.
+Even when Konfid returns `ALLOW`, the system that owns the data still applies its own local validation.
 
 ```text
 final_access = Konfid ALLOW
                AND local application policy ALLOW
 ```
 
-Cette règle réduit le risque qu'une erreur centrale ouvre directement toutes les données d'une application.
+This rule reduces the risk that a central error directly exposes all of an application's data.
 
-## Résumé
+## Summary
 
-**Konfid protège les données en contrôlant l'accès, mais aussi en refusant de devenir leur lieu de transit ou de stockage lorsqu'il n'en a pas besoin.**
+**Konfid protects data by controlling access, but also by refusing to become a transit or storage location when it does not need to.**
 
-Ce modèle réduit :
+This model reduces:
 
-- la duplication de données sensibles;
-- le nombre de systèmes contenant le contenu brut;
-- l'impact d'une compromission;
-- les risques de logs trop bavards;
-- les transferts inutiles entre services;
-- la surface de conformité et de rétention.
+- duplication of sensitive data;
+- the number of systems containing raw content;
+- the impact of a compromise;
+- the risk of overly verbose logs;
+- unnecessary transfers between services;
+- the compliance and retention surface.

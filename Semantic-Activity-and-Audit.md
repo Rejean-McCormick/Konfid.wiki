@@ -1,8 +1,8 @@
-# Activité sémantique, minimisation et audit
+# Semantic Activity, Minimization, and Audit
 
-Konfid suit les **actions importantes pour la sécurité** plutôt que de recopier systématiquement le contenu des applications.
+Konfid tracks **security-relevant actions** rather than systematically copying application content.
 
-## Événement sémantique
+## Semantic event
 
 ```text
 actor=P123
@@ -15,54 +15,54 @@ policy=POL-17
 correlation=C-8821
 ```
 
-Cet événement explique ce qui s'est passé sans inclure le dossier RH lui-même.
+This event explains what happened without including the HR record itself.
 
-## Pourquoi c'est important pour la vie privée
+## Why this matters for privacy
 
-Les logs techniques traditionnels peuvent accidentellement contenir :
+Traditional technical logs may accidentally contain:
 
-- payloads complets;
-- query strings sensibles;
+- full payloads;
+- sensitive query strings;
 - tokens;
-- objets sérialisés;
+- serialized objects;
 - messages;
-- données de formulaires.
+- form data.
 
-Konfid préfère un schéma explicite qui n'autorise que les champs nécessaires à la sécurité.
+Konfid prefers an explicit schema that permits only the fields required for security.
 
-Cela réduit la probabilité que le système d'audit devienne une seconde copie des données sensibles.
+This reduces the likelihood that the audit system becomes a second copy of sensitive data.
 
-## Ce qui doit être auditable
+## What must be auditable
 
-Exemples :
+Examples:
 
-- liaison ou révocation d'identité;
-- changement de rôle/grant;
-- délégation;
-- décision sur une opération protégée;
+- identity binding or revocation;
+- role/grant change;
+- delegation;
+- decision on a protected operation;
 - export;
-- action privilégiée;
+- privileged action;
 - policy change;
 - detector change;
 - break-glass;
-- approbation;
-- confinement;
-- receipt final.
+- approval;
+- containment;
+- final receipt.
 
-## Ce qui ne doit pas être copié par défaut
+## What must not be copied by default
 
-- contenu complet d'un document;
-- corps de courriel;
-- dossier médical;
-- mot de passe;
-- token bearer;
+- full document content;
+- email body;
+- medical record;
+- password;
+- bearer token;
 - secrets;
-- frappes clavier;
-- données sans finalité de sécurité.
+- keystrokes;
+- data with no security purpose.
 
-## Claim Check pour les preuves sensibles
+## Claim Check for sensitive evidence
 
-Lorsque le contenu est nécessaire à une enquête, il peut rester dans un store protégé :
+When content is required for an investigation, it can remain in a protected store:
 
 ```text
 Evidence Store
@@ -78,9 +78,9 @@ Audit Event
   digest=...
 ```
 
-Le journal peut ainsi établir la provenance et l'intégrité sans recopier la preuve.
+The log can therefore establish provenance and integrity without copying the evidence.
 
-## Corrélation sans centralisation du contenu
+## Correlation without centralizing content
 
 ```text
 Login              C-8821
@@ -91,22 +91,22 @@ Response command    C-8821
 Receipt             C-8821
 ```
 
-Le même `correlation_id` permet de reconstruire l'histoire d'une action sans transporter le même contenu sensible d'un système à l'autre.
+The same `correlation_id` makes it possible to reconstruct the history of an action without moving the same sensitive content from one system to another.
 
 ## Audit ≠ surveillance
 
-L'objectif est :
+The objective is:
 
-> **pouvoir expliquer et prouver les décisions sensibles avec la collecte minimale nécessaire.**
+> **to explain and prove sensitive decisions using the minimum collection necessary.**
 
-Ce n'est pas :
+It is not:
 
-> enregistrer tout le comportement d'un utilisateur parce que c'est techniquement possible.
+> recording all user behavior simply because it is technically possible.
 
-## Audit ≠ télémétrie
+## Audit ≠ telemetry
 
-La télémétrie de détection peut être volumineuse, agrégée et à rétention courte.
+Detection telemetry may be high-volume, aggregated, and retained for a short period.
 
-La preuve d'audit est plus petite, contrôlée et conçue pour l'accountability.
+Audit evidence is smaller, controlled, and designed for accountability.
 
-Cette séparation protège à la fois la performance et la confidentialité.
+This separation protects both performance and privacy.

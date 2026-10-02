@@ -1,69 +1,69 @@
-# Standards et assurance de sécurité
+# Security Standards and Assurance
 
-## Réponse courte
+## Short answer
 
-Konfid est conçu pour s'aligner sur les **standards et pratiques de sécurité actuels** applicables à une architecture d'identité, d'autorisation et de contrôle distribuée.
+Konfid is designed to align with **current security standards and practices** applicable to a distributed identity, authorization, and control architecture.
 
-Les principales références sont :
+The main references are:
 
 - **NIST SP 800-207 — Zero Trust Architecture**;
 - **NIST Cybersecurity Framework 2.0**;
 - **IETF RFC 9700 / BCP 240 — Best Current Practice for OAuth 2.0 Security**;
-- **OpenID Connect** pour l'identité fédérée;
-- **OWASP ASVS 5.0** pour la vérification de sécurité applicative;
+- **OpenID Connect** for federated identity;
+- **OWASP ASVS 5.0** for application security verification;
 - **CIS Critical Security Controls v8.1**;
-- pratiques modernes de least privilege, defense in depth, séparation des responsabilités, expiration, rotation, révocation, idempotence, audit et supply-chain security.
+- modern practices for least privilege, defense in depth, separation of duties, expiration, rotation, revocation, idempotence, auditing, and supply-chain security.
 
-## Important : alignement n'est pas certification
+## Important: alignment is not certification
 
-Un logiciel ne devient pas automatiquement « certifié NIST », « certifié OWASP » ou « conforme CIS » simplement parce que son architecture applique leurs principes.
+Software does not automatically become “NIST-certified,” “OWASP-certified,” or “CIS-compliant” simply because its architecture applies their principles.
 
-L'assurance complète dépend aussi :
+Complete assurance also depends on:
 
-- du déploiement réel;
-- de la configuration TLS/PKI/KMS;
-- de la gestion des secrets;
-- des policies réellement activées;
-- des contrôles réseau;
-- des opérations et procédures;
-- des tests de charge et de panne;
-- de la réponse aux incidents;
-- d'un audit indépendant lorsque requis.
+- the actual deployment;
+- TLS/PKI/KMS configuration;
+- secret management;
+- the policies actually enabled;
+- network controls;
+- operations and procedures;
+- load and failure testing;
+- incident response;
+- an independent audit when required.
 
-Konfid est conçu pour faciliter cette assurance et produire les preuves nécessaires, mais ne transforme pas une configuration non vérifiée en certification.
+Konfid is designed to facilitate this assurance and produce the required evidence, but it does not turn an unverified configuration into a certification.
 
-## Correspondance avec les principes modernes
+## Mapping to modern principles
 
 ### Zero Trust
 
-Aucune confiance implicite n'est accordée uniquement parce qu'un appel provient du réseau interne ou d'un service connu.
+No implicit trust is granted solely because a call originates from an internal network or a known service.
 
-Chaque action importante repose sur :
+Each important action is based on:
 
-- identité du service appelant;
-- identité de l'acteur humain si applicable;
+- identity of the calling service;
+- identity of the human actor, when applicable;
 - action;
-- ressource;
+- resource;
 - scope;
-- contexte;
+- context;
 - policy;
-- état de risque.
+- risk state.
 
-### OAuth/OIDC modernes
+### Modern OAuth/OIDC
 
-L'identité fédérée est séparée de l'autorisation applicative. Les identifiants stables comme `issuer + subject` sont préférés à l'email.
+Federated identity is separated from application authorization. Stable identifiers such as `issuer + subject` are preferred over email.
 
-Les tokens utilisateurs ne sont pas réutilisés comme credentials génériques service-to-service.
+User tokens are not reused as generic service-to-service credentials.
 
 ### Least privilege
 
-Les accès sont bornés par rôle, action, ressource, scope, durée et contexte.
+Access is bounded by role, action, resource, scope, duration, and context.
 
-Les opérations privilégiées sont typées et allowlistées plutôt que d'exposer une administration distante générale.
+Privileged operations are typed and allowlisted rather than exposing general-purpose remote administration.
 
 ### Defense in depth
 
-Une action critique peut rencontrer plusieurs contrôles successifs :
+A critical action may pass through several successive controls:
 
 ```text
 IdP
@@ -82,28 +82,28 @@ privileged agent allowlist
  ↓
 receipt
  ↓
-audit indépendant
+independent audit
 ```
 
 ### Accountability
 
-Les décisions critiques produisent des reason codes, références de policy, correlation IDs, receipts et événements d'audit minimisés.
+Critical decisions produce reason codes, policy references, correlation IDs, receipts, and minimized audit events.
 
 ### Resilience
 
-Konfid conçoit explicitement pour :
+Konfid explicitly designs for:
 
 - retries;
-- doublons;
-- délais réseau;
-- panne d'Orgo;
-- surcharge de télémétrie;
-- perte temporaire d'un upstream;
+- duplicates;
+- network delays;
+- Orgo failure;
+- telemetry overload;
+- temporary loss of an upstream dependency;
 - reconciliation;
-- déploiement canary;
+- canary deployment;
 - rollback.
 
-## Références publiques
+## Public references
 
 - NIST SP 800-207 — https://doi.org/10.6028/NIST.SP.800-207
 - NIST CSF 2.0 — https://doi.org/10.6028/NIST.CSWP.29
@@ -111,21 +111,21 @@ Konfid conçoit explicitement pour :
 - OWASP ASVS — https://owasp.org/www-project-application-security-verification-standard/
 - CIS Controls v8.1 — https://www.cisecurity.org/controls
 
-## Ce qu'il faut demander avant un déploiement sensible
+## What to ask before a sensitive deployment
 
-Pour répondre professionnellement à « est-ce sécurisé? », il faut pouvoir montrer :
+To answer “is it secure?” professionally, you should be able to show:
 
-1. quels contrôles sont implémentés;
-2. quels tests sont automatisés;
-3. quelles dépendances sont qualifiées;
-4. quels secrets/keys sont utilisés en production;
-5. comment les tenants sont isolés;
-6. comment les données sont minimisées;
-7. comment les actions privilégiées sont autorisées;
-8. comment l'audit est protégé;
-9. comment les backups/restores sont testés;
-10. quel pentest ou audit indépendant a été effectué.
+1. which controls are implemented;
+2. which tests are automated;
+3. which dependencies are qualified;
+4. which secrets/keys are used in production;
+5. how tenants are isolated;
+6. how data is minimized;
+7. how privileged actions are authorized;
+8. how audit evidence is protected;
+9. how backups/restores are tested;
+10. which penetration test or independent audit has been performed.
 
-La bonne affirmation est donc :
+The appropriate statement is therefore:
 
-> **Konfid est conçu selon les standards et pratiques actuels, avec une architecture qui réduit l'exposition des données par construction. La sécurité d'un déploiement donné doit ensuite être vérifiée par ses contrôles opérationnels et ses tests.**
+> **Konfid is designed according to current standards and practices, with an architecture that reduces data exposure by design. The security of a given deployment must then be verified through its operational controls and testing.**

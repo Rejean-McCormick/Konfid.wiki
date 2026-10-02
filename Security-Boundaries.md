@@ -1,34 +1,34 @@
-# Frontières de sécurité
+# Security Boundaries
 
-Les frontières de Konfid servent à répondre à une question concrète : **quelles informations ont réellement besoin de franchir chaque point de contrôle?**
+Konfid's boundaries are designed to answer a concrete question: **what information actually needs to cross each control point?**
 
-## 1. Frontière d'identité
+## 1. Identity boundary
 
-Google, Microsoft Entra ou un IdP souverain authentifient la personne. Konfid ne reçoit pas son mot de passe.
+Google, Microsoft Entra, or a sovereign IdP authenticates the person. Konfid does not receive the person's password.
 
-Ce qui traverse :
+What crosses:
 
 ```text
 issuer
 subject
 assurance
 freshness
-claims explicitement nécessaires
+explicitly required claims
 ```
 
-Ce qui ne doit pas traverser vers Konfid :
+What must not cross into Konfid:
 
 ```text
-mot de passe
-credential de récupération
-secret MFA
+password
+recovery credential
+MFA secret
 ```
 
-## 2. Frontière application → Konfid
+## 2. Application → Konfid boundary
 
-Les applications restent propriétaires des données métier.
+Applications remain the owners of business data.
 
-Pour une décision d'accès, Konfid reçoit de préférence :
+For an access decision, Konfid preferably receives:
 
 ```text
 principal
@@ -39,47 +39,47 @@ scope
 context
 ```
 
-Il n'a pas besoin du document complet lorsque ces métadonnées suffisent.
+It does not need the full document when this metadata is sufficient.
 
-## 3. Frontière de politique
+## 3. Policy boundary
 
-Le Policy Runtime reçoit le contexte nécessaire pour décider, pas une copie arbitraire de la base métier.
+The Policy Runtime receives the context required to decide, not an arbitrary copy of the business database.
 
-L'authentification ne remplace jamais l'autorisation.
+Authentication never replaces authorization.
 
-## 4. Frontière Overwatch
+## 4. Overwatch boundary
 
-Overwatch observe des événements sémantiques et produit du risque.
+Overwatch observes semantic events and produces risk information.
 
-Il ne possède pas :
+It does not have:
 
-- un shell sur tous les systèmes;
-- un super-token universel;
-- l'autorité de modifier silencieusement une policy;
-- l'autorité de déclencher directement un shutdown général.
+- a shell on every system;
+- a universal super-token;
+- authority to silently modify a policy;
+- authority to directly trigger a global shutdown.
 
-## 5. Frontière Konfid → Orgo
+## 5. Konfid → Orgo boundary
 
-Orgo reçoit le contexte nécessaire au workflow humain : incident, action proposée, scope, risque, digest/références.
+Orgo receives the context required for the human workflow: incident, proposed action, scope, risk, digest/references.
 
-Orgo ne devient pas automatiquement une copie des données protégées qui ont déclenché l'incident.
+Orgo does not automatically become a copy of the protected data that triggered the incident.
 
-## 6. Frontière d'approbation
+## 6. Approval boundary
 
-Orgo collecte une décision humaine, mais Konfid revalide :
+Orgo collects a human decision, but Konfid revalidates:
 
-- identité de l'approbateur;
-- droit d'approuver;
+- approver identity;
+- right to approve;
 - scope;
 - request digest;
-- fraîcheur;
+- freshness;
 - quorum;
-- séparation requester/approver/operator;
-- policy actuelle.
+- requester/approver/operator separation;
+- current policy.
 
-## 7. Frontière d'exécution
+## 7. Execution boundary
 
-L'agent reçoit une commande bornée :
+The agent receives a bounded command:
 
 ```text
 operation
@@ -90,57 +90,57 @@ expiry
 idempotency key
 ```
 
-Il ne reçoit pas un accès administrateur général au nom de Konfid.
+It does not receive general administrator access on behalf of Konfid.
 
-## 8. Frontière de preuve
+## 8. Evidence boundary
 
-La preuve d'audit est séparée de l'état opérationnel.
+Audit evidence is separated from operational state.
 
-Le composant observé ne doit pas pouvoir modifier seul à la fois :
+The observed component must not be able to modify, on its own, all of the following:
 
-- l'action;
-- la décision;
-- son receipt;
-- toute la preuve historique.
+- the action;
+- the decision;
+- its receipt;
+- the entire historical evidence trail.
 
-## 9. Frontière tenant
+## 9. Tenant boundary
 
-Chaque principal, grant, ressource et décision est lié à un tenant/scope validé.
+Each principal, grant, resource, and decision is bound to a validated tenant/scope.
 
-Un `tenant_id` envoyé par le client n'est pas à lui seul une preuve d'autorité.
+A client-provided `tenant_id` is not, by itself, proof of authority.
 
-Les tests cross-tenant font partie des invariants obligatoires.
+Cross-tenant tests are part of the mandatory invariants.
 
-## 10. Frontière télémétrie / audit
+## 10. Telemetry / audit boundary
 
-La télémétrie analytique n'est pas l'audit faisant autorité.
+Analytical telemetry is not the authoritative audit trail.
 
-- la télémétrie sert à détecter;
-- l'audit sert à prouver;
-- les deux peuvent avoir des stores, accès et rétentions différentes.
+- telemetry is used to detect;
+- audit is used to prove;
+- the two may have different stores, access controls, and retention periods.
 
-Cela évite de créer un immense event lake contenant inutilement toute l'activité sensible.
+This avoids creating a huge event lake that unnecessarily contains all sensitive activity.
 
-## 11. Frontière forensique
+## 11. Forensic boundary
 
-Une collecte enrichie est possible uniquement dans un mode explicitement gouverné :
+Enriched collection is possible only in an explicitly governed mode:
 
 ```text
 scope
-raison
-autorité
-durée
+reason
+authority
+duration
 classification
 purge
 ```
 
-Le forensic n'est pas le mode par défaut.
+Forensics is not the default mode.
 
-## 12. Frontière de défaillance
+## 12. Failure boundary
 
-Les fonctions vitales conservent des ressources séparées des fonctions analytiques.
+Vital functions retain resources separate from analytical functions.
 
-Priorité :
+Priority:
 
 ```text
 P0 revoke / deny / isolate
@@ -149,4 +149,4 @@ P2 security event ingestion
 P3 analytics / reporting
 ```
 
-Une surcharge P3 ne doit pas rendre P0 indisponible.
+A P3 overload must not make P0 unavailable.

@@ -1,26 +1,26 @@
-# Konfid — Est-ce sécuritaire? Est-ce que les données sont protégées?
+# Konfid — Is It Secure? Are the Data Protected?
 
-**Oui — par conception, Konfid suit les pratiques de sécurité modernes et ajoute surtout des frontières architecturales qui réduisent fortement l'exposition des données.**
+**Yes — by design, Konfid follows modern security practices and, above all, adds architectural boundaries that significantly reduce data exposure.**
 
-La réponse courte est :
+The short answer is:
 
-> **Konfid protège l'accès aux données sans devenir une copie centrale de ces données.**
+> **Konfid protects access to data without becoming a central copy of that data.**
 >
-> Les données métier sensibles restent autant que possible dans les systèmes qui les possèdent. Konfid reçoit surtout l'identité nécessaire, la classe de ressource, le scope, la décision et des références de preuve — pas le contenu complet.
+> Sensitive business data stays, as much as possible, in the systems that own it. Konfid mainly receives the identity information required for a decision, the resource class, the scope, the decision, and evidence references — not the full content.
 
-Cette architecture suit un modèle **Zero Trust**, sépare l'authentification de l'autorisation, applique le moindre privilège, borne les permissions par scope, exige des contrôles supplémentaires pour les actions critiques et conserve une preuve indépendante des décisions importantes.
+This architecture follows a **Zero Trust** model, separates authentication from authorization, applies least privilege, bounds permissions by scope, requires additional controls for critical actions, and preserves independent evidence of important decisions.
 
-## La question la plus importante : où vont les données?
+## The most important question: where does the data go?
 
-Prenons un dossier RH dans Konnaxion.
+Consider an HR record in Konnaxion.
 
 ```text
-Utilisateur
+User
     │
     ▼
-Konnaxion ──────────────── conserve le dossier RH
+Konnaxion ──────────────── keeps the HR record
     │
-    │ demande d'autorisation
+    │ authorization request
     │
     │ principal=P123
     │ action=employee.read
@@ -34,12 +34,12 @@ Konnaxion ──────────────── conserve le dossier R
 Konnaxion
     │
     ▼
-lecture locale du dossier
+local record access
 ```
 
-**Le dossier RH lui-même n'a pas besoin de traverser Konfid.**
+**The HR record itself does not need to pass through Konfid.**
 
-Konfid peut prendre une décision avec des métadonnées comme :
+Konfid can make a decision using metadata such as:
 
 ```text
 principal = P123
@@ -50,39 +50,39 @@ decision  = ALLOW
 policy    = access-hr/42
 ```
 
-Le contenu protégé demeure chez son propriétaire.
+The protected content remains with its owner.
 
-## Ce que Konfid conserve réellement
+## What Konfid actually stores
 
-Konfid doit tout de même conserver certaines informations pour fonctionner correctement. Certaines peuvent elles-mêmes être considérées comme des données personnelles :
+Konfid still needs to retain certain information in order to operate correctly. Some of it may itself be considered personal data:
 
-- identifiant technique du principal;
-- liaisons entre comptes autorisées;
-- rôles, grants, scopes et délégations;
-- niveau d'assurance d'authentification;
-- décisions de sécurité;
-- signaux de risque;
-- références d'incident et d'approbation;
-- métadonnées et références d'audit nécessaires à l'accountability.
+- technical principal identifier;
+- authorized account bindings;
+- roles, grants, scopes, and delegations;
+- authentication assurance level;
+- security decisions;
+- risk signals;
+- incident and approval references;
+- audit metadata and references required for accountability.
 
-La différence est importante : **Konfid minimise les données qu'il centralise et évite d'absorber le contenu métier lorsqu'une référence ou une classification suffit.**
+The distinction matters: **Konfid minimizes the data it centralizes and avoids absorbing business content when a reference or classification is sufficient.**
 
-## Ce qui ne devrait pas traverser Konfid par défaut
+## What should not pass through Konfid by default
 
-Konfid est conçu pour ne pas transporter ou stocker inutilement :
+Konfid is designed not to unnecessarily transport or store:
 
-- le contenu complet des dossiers RH;
-- le corps complet des courriels;
-- des documents de projet;
-- les dossiers médicaux;
-- les messages privés;
-- les fichiers clients;
-- les mots de passe utilisateurs;
-- les tokens bearer dans les logs;
-- les secrets applicatifs;
-- des frappes clavier ou de la surveillance générale de contenu.
+- the full contents of HR records;
+- full email bodies;
+- project documents;
+- medical records;
+- private messages;
+- customer files;
+- user passwords;
+- bearer tokens in logs;
+- application secrets;
+- keystrokes or general-purpose content surveillance.
 
-Lorsqu'une preuve sensible doit absolument être conservée, Konfid peut utiliser une **référence protégée + un digest d'intégrité** plutôt que recopier la preuve dans les événements de sécurité.
+When sensitive evidence absolutely must be retained, Konfid can use a **protected reference + integrity digest** instead of copying the evidence into security events.
 
 ```text
 resource_ref   = sealed://evidence/9282
@@ -90,98 +90,98 @@ digest         = sha256:...
 classification = restricted
 ```
 
-## Plusieurs points de contrôle empêchent une fuite de se propager
+## Multiple control points prevent a leak from spreading
 
-La sécurité ne dépend pas d'un seul pare-feu ou d'un seul administrateur.
+Security does not depend on a single firewall or a single administrator.
 
 ```text
-Authentification
+Authentication
 Google / Entra / IdP
         │
         ▼
 Identity & Trust
         │
         ▼
-Principal stable
+Stable principal
         │
         ▼
       Konfid
-  autorisation / scope
+ authorization / scope
         │
         ▼
-Application propriétaire
-  validation locale finale
+Owning application
+ final local validation
         │
         ▼
-      donnée
+      data
 ```
 
-Et pour une action de sécurité :
+And for a security action:
 
 ```text
-activité inhabituelle
+unusual activity
         │
         ▼
 Overwatch
-  produit un signal
+ produces a signal
         │
         ▼
 Policy / Response
-  décide ce qui est permis
+ decides what is allowed
         │
         ▼
-Approbation humaine si nécessaire
+Human approval if required
         │
         ▼
-Agent local borné
+Bounded local agent
         │
         ▼
-Receipt + audit indépendant
+Receipt + independent audit
 ```
 
-Ainsi, aucun composant n'obtient automatiquement tous les pouvoirs.
+This way, no component automatically receives every power.
 
-## Standards et pratiques actuelles
+## Current standards and practices
 
-Konfid est conçu pour s'aligner sur les principes et contrôles reconnus aujourd'hui, notamment :
+Konfid is designed to align with principles and controls recognized today, including:
 
-- **NIST SP 800-207 — Zero Trust Architecture** : aucune confiance implicite basée seulement sur le réseau ou la possession d'un système;
-- **NIST Cybersecurity Framework 2.0** : gouvernance, identification, protection, détection, réponse et récupération;
-- **IETF RFC 9700 / BCP 240** : pratiques de sécurité actuelles pour OAuth 2.0;
-- **OpenID Connect** pour l'identité fédérée;
-- **OWASP ASVS 5.0** pour la vérification de sécurité applicative;
-- **CIS Controls v8.1** pour les contrôles de cybersécurité opérationnels;
-- principes de **least privilege**, **defense in depth**, séparation des responsabilités, expiration, révocation, idempotence et audit.
+- **NIST SP 800-207 — Zero Trust Architecture**: no implicit trust based only on the network or possession of a system;
+- **NIST Cybersecurity Framework 2.0**: governance, identification, protection, detection, response, and recovery;
+- **IETF RFC 9700 / BCP 240**: current security best practices for OAuth 2.0;
+- **OpenID Connect** for federated identity;
+- **OWASP ASVS 5.0** for application security verification;
+- **CIS Controls v8.1** for operational cybersecurity controls;
+- principles of **least privilege**, **defense in depth**, separation of duties, expiration, revocation, idempotence, and auditing.
 
-Cela ne signifie pas qu'un dépôt de code est automatiquement « certifié NIST, OWASP, CIS ou ISO ». Une conformité ou une certification formelle dépend du déploiement réel, de la configuration, des opérations et souvent d'un audit indépendant. Konfid est conçu pour fournir les mécanismes et les preuves nécessaires à cette assurance.
+This does not mean that a code repository is automatically “NIST-certified,” “OWASP-certified,” “CIS-compliant,” or “ISO-certified.” Formal compliance or certification depends on the real deployment, configuration, operations, and often an independent audit. Konfid is designed to provide the mechanisms and evidence needed to support that assurance.
 
-## Pourquoi Google Login n'affaiblit pas ce modèle
+## Why Google Login does not weaken this model
 
-Google ou Microsoft peuvent authentifier un utilisateur, mais ils ne décident pas de ses droits Konfid.
+Google or Microsoft may authenticate a user, but they do not decide that user's Konfid permissions.
 
 ```text
 Google
-  "ce compte vient de s'authentifier"
+  "this account has authenticated"
         │
         ▼
 Konfid
-  "ce principal peut-il faire CETTE action
-   sur CETTE ressource dans CE scope?"
+  "may this principal perform THIS action
+   on THIS resource in THIS scope?"
 ```
 
-L'email n'est pas utilisé comme identité canonique. La fédération repose sur une identité stable comme `issuer + subject`.
+Email is not used as the canonical identity. Federation relies on a stable identity such as `issuer + subject`.
 
-Une connexion valide ne suffit donc pas pour :
+A valid login therefore is not enough to:
 
-- devenir administrateur;
-- exporter une masse de données;
-- modifier une politique;
-- approuver sa propre action critique;
-- déclencher un shutdown.
+- become an administrator;
+- export a large volume of data;
+- modify a policy;
+- approve one's own critical action;
+- trigger a shutdown.
 
-## Protection contre les actions excessives
+## Protection against excessive actions
 
-Overwatch ne peut pas déclencher directement un arrêt destructif.
+Overwatch cannot directly trigger a destructive shutdown.
 
 ```text
 OBSERVE
@@ -203,42 +203,42 @@ FREEZE_TENANT
 EMERGENCY_SHUTDOWN
 ```
 
-La politique choisit la plus petite réponse raisonnablement suffisante.
+Policy chooses the smallest response that is reasonably sufficient.
 
-Pour les opérations critiques, Konfid peut exiger :
+For critical operations, Konfid can require:
 
-- authentification forte récente;
-- plusieurs approbateurs distincts;
-- demandeur différent de l'approbateur;
-- justification obligatoire;
-- scope exact;
+- recent strong authentication;
+- multiple distinct approvers;
+- requester different from approver;
+- mandatory justification;
+- exact scope;
 - expiration;
-- réévaluation juste avant l'exécution;
-- receipt d'exécution;
-- audit indépendant.
+- reevaluation immediately before execution;
+- execution receipt;
+- independent audit.
 
-## Et si un système est compromis?
+## What if a system is compromised?
 
-L'architecture cherche à limiter le **blast radius**.
+The architecture is designed to limit the **blast radius**.
 
-Un Konnaxion compromis ne devrait pas devenir automatiquement administrateur Konfid. Un Orgo compromis ne devrait pas pouvoir fabriquer seul un quorum valide. Un détecteur Overwatch compromis ne devrait pas posséder de credential lui permettant d'isoler arbitrairement une infrastructure. Un agent d'exécution ne devrait accepter qu'une allowlist d'opérations typées.
+A compromised Konnaxion should not automatically become a Konfid administrator. A compromised Orgo should not be able to fabricate a valid quorum by itself. A compromised Overwatch detector should not possess credentials allowing it to arbitrarily isolate infrastructure. An execution agent should accept only an allowlist of typed operations.
 
-La règle centrale est :
+The central rule is:
 
-> **Aucun composant ne doit pouvoir authentifier, autoriser, approuver, exécuter et effacer la preuve d'une action critique à lui seul.**
+> **No single component should be able to authenticate, authorize, approve, execute, and erase the evidence of a critical action on its own.**
 
-## Donc, est-ce sécuritaire?
+## So, is it secure?
 
-**L'architecture cible de Konfid est conçue pour être sécuritaire selon les pratiques modernes, avec defense in depth, Zero Trust, moindre privilège, séparation des pouvoirs, audit et minimisation des données.**
+**Konfid's target architecture is designed to be secure according to modern practices, with defense in depth, Zero Trust, least privilege, separation of powers, auditing, and data minimization.**
 
-Et surtout, la protection ne repose pas seulement sur du chiffrement ou un login solide : **les données sensibles sont volontairement empêchées de traverser certaines frontières lorsqu'elles ne sont pas nécessaires à la décision.**
+Most importantly, protection does not rely only on encryption or a strong login: **sensitive data is deliberately prevented from crossing certain boundaries when it is not required for the decision.**
 
-La sécurité finale d'un déploiement reste toutefois dépendante de la configuration réelle, des clés, de l'infrastructure, des intégrations, des tests de charge et de sécurité, ainsi que des procédures opérationnelles.
+The final security of a deployment still depends on its actual configuration, keys, infrastructure, integrations, load and security testing, and operational procedures.
 
-## Lire ensuite
+## Read next
 
-- [Comment les données restent protégées](Data-Protection)
-- [Pourquoi Konfid est sécurisé](Why-Konfid-Is-Secure)
-- [Frontières de sécurité](Security-Boundaries)
-- [Standards et assurance](Standards-and-Assurance)
-- [Activité sémantique et audit](Semantic-Activity-and-Audit)
+- [How Data Remains Protected](Data-Protection)
+- [Why Konfid Is Secure](Why-Konfid-Is-Secure)
+- [Security Boundaries](Security-Boundaries)
+- [Standards and Assurance](Standards-and-Assurance)
+- [Semantic Activity and Audit](Semantic-Activity-and-Audit)

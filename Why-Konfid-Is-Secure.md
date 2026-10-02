@@ -1,92 +1,92 @@
-# Pourquoi Konfid est sécurisé
+# Why Konfid Is Secure
 
-## La réponse simple
+## The simple answer
 
-**Parce que la sécurité n'est pas confiée à un seul composant et parce que les données sensibles ne sont pas centralisées inutilement.**
+**Because security is not entrusted to a single component, and because sensitive data is not unnecessarily centralized.**
 
-Konfid combine :
+Konfid combines:
 
 - Zero Trust;
-- moindre privilège;
-- permissions par scope;
-- authentification forte;
-- séparation des responsabilités;
-- containment progressif;
-- approbations multi-humaines pour les opérations critiques;
-- commandes privilégiées bornées;
-- audit indépendant;
-- minimisation des données;
-- fonctionnement fail-closed pour les chemins critiques.
+- least privilege;
+- scope-bounded permissions;
+- strong authentication;
+- separation of duties;
+- progressive containment;
+- multi-person approvals for critical operations;
+- bounded privileged commands;
+- independent audit;
+- data minimization;
+- fail-closed behavior for critical paths.
 
-## 1. Konfid ne devient pas un coffre contenant toutes les données
+## 1. Konfid does not become a vault containing all data
 
-Konfid est un plan de contrôle. Les applications restent propriétaires de leurs données.
+Konfid is a control plane. Applications remain the owners of their data.
 
 ```text
-Konnaxion : dossier métier
+Konnaxion: business record
         │
-        └─> Konfid : "P123 demande READ sur HR.RECORD dans ABC"
+        └─> Konfid: "P123 requests READ on HR.RECORD in ABC"
 
-Orgo : case / workflow
+Orgo: case / workflow
         │
-        └─> Konfid : "P450 a approuvé APR-33"
+        └─> Konfid: "P450 approved APR-33"
 ```
 
-Cette architecture évite de concentrer inutilement le contenu brut dans un nouveau système central.
+This architecture avoids unnecessarily concentrating raw content in a new central system.
 
-## 2. Être connecté ne donne pas automatiquement des droits
+## 2. Being logged in does not automatically grant permissions
 
-L'authentification répond à : **qui es-tu?**
+Authentication answers: **who are you?**
 
-L'autorisation répond ensuite à : **que peux-tu faire, sur quoi, ici et maintenant?**
+Authorization then answers: **what may you do, to what, here and now?**
 
-Une connexion Google valide n'accorde donc pas à elle seule un droit d'export, de changement de policy ou de shutdown.
+A valid Google login therefore does not, by itself, grant the right to export data, change a policy, or trigger a shutdown.
 
-## 3. L'email n'est pas utilisé comme identité de sécurité
+## 3. Email is not used as a security identity
 
-Konfid préfère un identifiant stable comme :
+Konfid prefers a stable identifier such as:
 
 ```text
 issuer + subject
 ```
 
-Un changement d'adresse, une adresse partagée ou une role mailbox ne transforme pas silencieusement une identité en une autre.
+An address change, shared address, or role mailbox does not silently transform one identity into another.
 
-## 4. Les permissions sont bornées
+## 4. Permissions are bounded
 
-Les permissions peuvent dépendre de :
+Permissions may depend on:
 
 - principal;
 - action;
 - resource class;
 - tenant;
-- organisation;
-- projet;
-- rôle;
-- délégation;
-- assurance de la session;
-- risque courant;
-- volume demandé;
-- durée.
+- organization;
+- project;
+- role;
+- delegation;
+- session assurance;
+- current risk;
+- requested volume;
+- duration.
 
-Un droit `READ` n'implique pas automatiquement `EXPORT`, et l'accès à une organisation n'implique pas celui à une autre.
+A `READ` permission does not automatically imply `EXPORT`, and access to one organization does not imply access to another.
 
-## 5. L'application propriétaire garde un contrôle local
+## 5. The owning application retains local control
 
-Une décision centrale `ALLOW` n'est pas nécessairement la fin du contrôle.
+A central `ALLOW` decision is not necessarily the end of the control process.
 
 ```text
-accès final = Konfid autorise
-              ET application locale autorise
+final access = Konfid allows
+               AND local application allows
 ```
 
-Cette double validation limite le blast radius d'une erreur ou d'une compromission centrale.
+This double validation limits the blast radius of a central error or compromise.
 
-## 6. Overwatch ne possède pas de bouton root
+## 6. Overwatch does not have a root button
 
-Overwatch produit des `RiskSignal`.
+Overwatch produces `RiskSignal` objects.
 
-Il ne possède pas directement l'autorité pour exécuter une opération destructive.
+It does not directly possess the authority to execute a destructive operation.
 
 ```text
 signal
@@ -95,14 +95,14 @@ policy
   ↓
 response decision
   ↓
-approval si nécessaire
+approval if required
   ↓
-enforcement borné
+bounded enforcement
 ```
 
-Un faux positif ne devient donc pas automatiquement un shutdown.
+A false positive therefore does not automatically become a shutdown.
 
-## 7. Le containment est progressif
+## 7. Containment is progressive
 
 ```text
 observe
@@ -116,61 +116,61 @@ observe
 → emergency shutdown
 ```
 
-Konfid privilégie la réponse la plus petite capable de contenir le risque.
+Konfid favors the smallest response capable of containing the risk.
 
-## 8. Les actions critiques ont plusieurs verrous
+## 8. Critical actions have multiple safeguards
 
-Selon la policy, une opération peut exiger :
+Depending on policy, an operation may require:
 
-- passkey/MFA récent;
-- plusieurs approbateurs;
-- humains distincts;
+- recent passkey/MFA;
+- multiple approvers;
+- distinct humans;
 - requester ≠ approver;
 - justification;
 - expiration;
-- scope exact;
-- revalidation juste avant exécution;
-- receipt final;
+- exact scope;
+- revalidation immediately before execution;
+- final receipt;
 - audit.
 
-## 9. Les agents privilégiés sont limités
+## 9. Privileged agents are limited
 
-Un agent n'expose pas un shell arbitraire comme capacité normale.
+An agent does not expose an arbitrary shell as a normal capability.
 
-Il accepte une petite allowlist d'opérations comme :
+It accepts a small allowlist of operations such as:
 
-- révoquer une session;
-- suspendre un grant;
-- isoler un service;
-- appliquer un état de sécurité connu.
+- revoke a session;
+- suspend a grant;
+- isolate a service;
+- apply a known security state.
 
-Chaque commande est liée à une target, un scope, une décision et une expiration.
+Each command is bound to a target, scope, decision, and expiration.
 
-## 10. La preuve est séparée de l'action
+## 10. Evidence is separated from action
 
-Le système qui exécute une action ne devrait pas être seul maître de l'historique de cette action.
+The system that executes an action should not be the sole authority over the history of that action.
 
-Les événements critiques sont donc transmis à une autorité d'audit distincte avec les informations nécessaires pour reconstruire la décision sans recopier tout le contenu métier.
+Critical events are therefore sent to a separate audit authority with the information required to reconstruct the decision without copying all business content.
 
-## 11. La résilience est traitée comme une propriété de sécurité
+## 11. Resilience is treated as a security property
 
-Konfid prévoit :
+Konfid provides for:
 
 - idempotence;
 - transactional outbox;
-- leases/fencing pour les workers;
-- retries bornés;
-- dead-letter;
+- leases/fencing for workers;
+- bounded retries;
+- dead-letter handling;
 - circuit breakers;
 - bulkheads;
 - receipts;
 - reconciliation;
-- modes dégradés explicites.
+- explicit degraded modes.
 
-Une surcharge analytique ne doit pas supprimer la capacité de refuser ou révoquer un accès critique.
+An analytics overload must not remove the ability to deny or revoke critical access.
 
-## Invariant central
+## Central invariant
 
-> **Aucun composant ne doit pouvoir authentifier, autoriser, approuver, exécuter et effacer la preuve d'une action critique à lui seul.**
+> **No single component should be able to authenticate, authorize, approve, execute, and erase the evidence of a critical action on its own.**
 
-C'est cette séparation — combinée à la minimisation des données — qui constitue la principale défense architecturale de Konfid.
+This separation — combined with data minimization — is Konfid's primary architectural defense.

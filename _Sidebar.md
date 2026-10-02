@@ -1,8 +1,8 @@
 ### Konfid
 
-- [Est-ce sécuritaire?](Home)
-- [Comment les données restent protégées](Data-Protection)
-- [Pourquoi Konfid est sécurisé](Why-Konfid-Is-Secure)
-- [Frontières de sécurité](Security-Boundaries)
-- [Standards et assurance](Standards-and-Assurance)
-- [Activité sémantique et audit](Semantic-Activity-and-Audit)
+- [Is It Secure?](Home)
+- [How Data Remains Protected](Data-Protection)
+- [Why Konfid Is Secure](Why-Konfid-Is-Secure)
+- [Security Boundaries](Security-Boundaries)
+- [Standards and Assurance](Standards-and-Assurance)
+- [Semantic Activity and Audit](Semantic-Activity-and-Audit)
