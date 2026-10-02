@@ -1,64 +1,152 @@
 # Frontières de sécurité
 
-Konfid est construit autour de frontières de propriété explicites.
+Les frontières de Konfid servent à répondre à une question concrète : **quelles informations ont réellement besoin de franchir chaque point de contrôle?**
 
-## Frontière d’identité
+## 1. Frontière d'identité
 
-Les fournisseurs d’identité authentifient les utilisateurs. Konfid ne stocke pas leurs mots de passe humains.
+Google, Microsoft Entra ou un IdP souverain authentifient la personne. Konfid ne reçoit pas son mot de passe.
 
-Un principal stable peut être relié à plusieurs comptes applicatifs et points de contact vérifiés sans les fusionner automatiquement.
+Ce qui traverse :
 
-## Frontière applicative
+```text
+issuer
+subject
+assurance
+freshness
+claims explicitement nécessaires
+```
 
-Konnaxion, Orgo et les autres systèmes restent propriétaires de leurs données métier et de leurs mutations locales.
+Ce qui ne doit pas traverser vers Konfid :
 
-Konfid peut autoriser une opération, mais le propriétaire de la ressource l’exécute et peut rester plus restrictif que la décision centrale.
+```text
+mot de passe
+credential de récupération
+secret MFA
+```
 
-## Frontière de politique
+## 2. Frontière application → Konfid
 
-L’authentification prouve une identité. L’autorisation est évaluée séparément selon la politique, le scope, le risque et le contexte.
+Les applications restent propriétaires des données métier.
 
-Un accès administrateur à un serveur ne constitue pas automatiquement une autorité métier ou de gouvernance.
+Pour une décision d'accès, Konfid reçoit de préférence :
 
-## Frontière de détection
+```text
+principal
+action
+resource_class
+resource_ref
+scope
+context
+```
 
-Overwatch produit des signaux de sécurité et des évaluations de risque. Il ne possède pas un accès privilégié direct et illimité à tous les systèmes cibles.
+Il n'a pas besoin du document complet lorsque ces métadonnées suffisent.
 
-## Frontière d’approbation
+## 3. Frontière de politique
 
-Orgo coordonne les approbations et escalades. Un état de workflow ne devient pas à lui seul un credential permanent.
+Le Policy Runtime reçoit le contexte nécessaire pour décider, pas une copie arbitraire de la base métier.
 
-Konfid vérifie l’approbateur, la politique, la fraîcheur, le quorum, le scope et l’état courant avant d’accepter une approbation critique.
+L'authentification ne remplace jamais l'autorisation.
 
-## Frontière d’exécution
+## 4. Frontière Overwatch
 
-Les agents privilégiés exécutent une petite liste d’opérations enregistrées. Ils n’exposent pas une administration distante générale comme capacité normale de Konfid.
+Overwatch observe des événements sémantiques et produit du risque.
 
-## Frontière de preuve
+Il ne possède pas :
 
-Les preuves d’audit sont séparées de l’état opérationnel afin que le composant qui effectue une action ne soit pas seul maître de l’historique de cette action.
+- un shell sur tous les systèmes;
+- un super-token universel;
+- l'autorité de modifier silencieusement une policy;
+- l'autorité de déclencher directement un shutdown général.
 
-## Frontière des dépendances
+## 5. Frontière Konfid → Orgo
 
-Google, Microsoft, Orgo, Konnaxion et les autres intégrations sont des dépendances, pas des racines d’autorité illimitée.
+Orgo reçoit le contexte nécessaire au workflow humain : incident, action proposée, scope, risque, digest/références.
 
-Les procédures d’identité et de confinement d’urgence ne doivent pas dépendre d’un seul fournisseur commercial disponible en permanence.
+Orgo ne devient pas automatiquement une copie des données protégées qui ont déclenché l'incident.
 
-## Frontière des données
+## 6. Frontière d'approbation
 
-Konfid conserve surtout des métadonnées de sécurité et des références, plutôt que de copier tous les payloads protégés.
+Orgo collecte une décision humaine, mais Konfid revalide :
 
-Lorsqu’une preuve sensible doit être conservée, elle est classifiée, contrôlée, protégée contre l’altération et soumise à des règles de rétention.
+- identité de l'approbateur;
+- droit d'approuver;
+- scope;
+- request digest;
+- fraîcheur;
+- quorum;
+- séparation requester/approver/operator;
+- policy actuelle.
 
-## Frontière de défaillance
+## 7. Frontière d'exécution
 
-L’architecture utilise des bulkheads et des ressources séparées afin que des charges non critiques ne puissent pas affamer les fonctions vitales.
+L'agent reçoit une commande bornée :
 
-Une capacité doit notamment rester disponible pour :
+```text
+operation
+specific target
+scope
+decision ref
+expiry
+idempotency key
+```
 
-- l’autorisation ;
-- la révocation des sessions et credentials ;
-- les commandes de confinement ;
-- la livraison de l’audit.
+Il ne reçoit pas un accès administrateur général au nom de Konfid.
 
-Les fonctions d’analyse historique et de reporting peuvent être dégradées avant ces fonctions critiques.
+## 8. Frontière de preuve
+
+La preuve d'audit est séparée de l'état opérationnel.
+
+Le composant observé ne doit pas pouvoir modifier seul à la fois :
+
+- l'action;
+- la décision;
+- son receipt;
+- toute la preuve historique.
+
+## 9. Frontière tenant
+
+Chaque principal, grant, ressource et décision est lié à un tenant/scope validé.
+
+Un `tenant_id` envoyé par le client n'est pas à lui seul une preuve d'autorité.
+
+Les tests cross-tenant font partie des invariants obligatoires.
+
+## 10. Frontière télémétrie / audit
+
+La télémétrie analytique n'est pas l'audit faisant autorité.
+
+- la télémétrie sert à détecter;
+- l'audit sert à prouver;
+- les deux peuvent avoir des stores, accès et rétentions différentes.
+
+Cela évite de créer un immense event lake contenant inutilement toute l'activité sensible.
+
+## 11. Frontière forensique
+
+Une collecte enrichie est possible uniquement dans un mode explicitement gouverné :
+
+```text
+scope
+raison
+autorité
+durée
+classification
+purge
+```
+
+Le forensic n'est pas le mode par défaut.
+
+## 12. Frontière de défaillance
+
+Les fonctions vitales conservent des ressources séparées des fonctions analytiques.
+
+Priorité :
+
+```text
+P0 revoke / deny / isolate
+P1 authorization
+P2 security event ingestion
+P3 analytics / reporting
+```
+
+Une surcharge P3 ne doit pas rendre P0 indisponible.

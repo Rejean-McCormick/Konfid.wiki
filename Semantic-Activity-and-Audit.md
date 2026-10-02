@@ -1,10 +1,8 @@
-# Activité sémantique et audit
+# Activité sémantique, minimisation et audit
 
-Konfid est conçu pour comprendre des **actions pertinentes pour la sécurité**, et non pour accumuler des copies indiscriminées du contenu des applications.
+Konfid suit les **actions importantes pour la sécurité** plutôt que de recopier systématiquement le contenu des applications.
 
-## Événements sémantiques
-
-Les systèmes connectés décrivent leurs actions avec des champs structurés dont le sens est stable.
+## Événement sémantique
 
 ```text
 actor=P123
@@ -17,77 +15,98 @@ policy=POL-17
 correlation=C-8821
 ```
 
-C’est beaucoup plus utile à un moteur de sécurité qu’une simple ligne de log opaque, car les concepts importants sont explicites.
+Cet événement explique ce qui s'est passé sans inclure le dossier RH lui-même.
 
-## Pourquoi ces événements restent légers
+## Pourquoi c'est important pour la vie privée
 
-Konfid n’a généralement pas besoin du dossier RH, du message, du document de projet ou du payload protégé pour savoir qu’un export, un changement de permission, une approbation ou une opération privilégiée a eu lieu.
+Les logs techniques traditionnels peuvent accidentellement contenir :
 
-Les activités importantes peuvent donc être suivies en continu avec des métadonnées compactes.
+- payloads complets;
+- query strings sensibles;
+- tokens;
+- objets sérialisés;
+- messages;
+- données de formulaires.
 
-Les preuves volumineuses ou très sensibles peuvent rester hors du flux et être représentées par une référence protégée ainsi qu’une preuve d’intégrité.
+Konfid préfère un schéma explicite qui n'autorise que les champs nécessaires à la sécurité.
+
+Cela réduit la probabilité que le système d'audit devienne une seconde copie des données sensibles.
+
+## Ce qui doit être auditable
+
+Exemples :
+
+- liaison ou révocation d'identité;
+- changement de rôle/grant;
+- délégation;
+- décision sur une opération protégée;
+- export;
+- action privilégiée;
+- policy change;
+- detector change;
+- break-glass;
+- approbation;
+- confinement;
+- receipt final.
+
+## Ce qui ne doit pas être copié par défaut
+
+- contenu complet d'un document;
+- corps de courriel;
+- dossier médical;
+- mot de passe;
+- token bearer;
+- secrets;
+- frappes clavier;
+- données sans finalité de sécurité.
+
+## Claim Check pour les preuves sensibles
+
+Lorsque le contenu est nécessaire à une enquête, il peut rester dans un store protégé :
 
 ```text
-resource_ref=sealed://evidence/9282
-hash=...
-classification=restricted
+Evidence Store
+  evidence/9282
+       │
+       ├─ access policy
+       ├─ retention
+       └─ digest
+             │
+             ▼
+Audit Event
+  evidence_ref=...
+  digest=...
 ```
 
-## Corrélation entre systèmes
+Le journal peut ainsi établir la provenance et l'intégrité sans recopier la preuve.
 
-Un identifiant de corrélation peut suivre une opération d’un système à l’autre :
+## Corrélation sans centralisation du contenu
 
 ```text
-Demande utilisateur
-   ↓ C-8821
-Demande d'accès Konnaxion
-   ↓ C-8821
-Décision Konfid
-   ↓ C-8821
-Approbation Orgo
-   ↓ C-8821
-Commande d'exécution
-   ↓ C-8821
-Receipt final
+Login              C-8821
+Access request      C-8821
+Policy decision     C-8821
+Approval            C-8821
+Response command    C-8821
+Receipt             C-8821
 ```
 
-Cela facilite fortement l’investigation et le diagnostic opérationnel.
+Le même `correlation_id` permet de reconstruire l'histoire d'une action sans transporter le même contenu sensible d'un système à l'autre.
 
-## Ce qui doit toujours être auditable
+## Audit ≠ surveillance
 
-Konfid doit notamment conserver des preuves pour :
+L'objectif est :
 
-- les transitions d’authentification importantes ;
-- les décisions d’accès sur les opérations protégées ;
-- les changements de rôles et grants ;
-- les délégations ;
-- les exports ;
-- les actions privilégiées ;
-- les changements de politique ;
-- les overrides et usages break-glass ;
-- les mesures de confinement ;
-- les décisions d’approbation ;
-- les receipts d’exécution.
+> **pouvoir expliquer et prouver les décisions sensibles avec la collecte minimale nécessaire.**
 
-## Ce qui ne devrait pas être collecté par défaut
+Ce n'est pas :
 
-Konfid ne devrait pas collecter automatiquement :
+> enregistrer tout le comportement d'un utilisateur parce que c'est techniquement possible.
 
-- le contenu complet de chaque document consulté ;
-- toutes les frappes clavier ;
-- le corps complet des messages uniquement à des fins de monitoring ;
-- des activités personnelles sans lien avec la finalité de sécurité ;
-- des données qui peuvent être remplacées par une référence bornée ou une classification.
+## Audit ≠ télémétrie
 
-L’objectif est une responsabilité vérifiable avec une collecte minimale.
+La télémétrie de détection peut être volumineuse, agrégée et à rétention courte.
 
-## Détection et audit ne sont pas la même chose
+La preuve d'audit est plus petite, contrôlée et conçue pour l'accountability.
 
-La télémétrie utilisée pour la détection comportementale peut avoir des règles de rétention et d’accès différentes de la preuve d’audit faisant autorité.
-
-Konfid distingue donc :
-
-- **la télémétrie de sécurité**, qui sert aux baselines, aux anomalies et à l’analyse opérationnelle ;
-- **la preuve d’audit**, qui sert à établir la responsabilité, à enquêter et à prouver les décisions ou actions critiques.
-
-Cette séparation empêche l’audit de devenir un event lake illimité tout en conservant assez d’information pour comprendre les comportements importants.
+Cette séparation protège à la fois la performance et la confidentialité.

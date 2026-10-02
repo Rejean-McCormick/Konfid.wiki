@@ -1,86 +1,112 @@
 # Pourquoi Konfid est sécurisé
 
-Konfid est conçu comme un **plan de contrôle de sécurité**, pas comme une base universelle ni comme un administrateur universel.
+## La réponse simple
 
-Son modèle repose sur la séparation des responsabilités, la minimisation des données, l’autorisation bornée par scope, le confinement proportionnel, la preuve indépendante et des frontières de confiance explicites.
+**Parce que la sécurité n'est pas confiée à un seul composant et parce que les données sensibles ne sont pas centralisées inutilement.**
 
-## Séparation des pouvoirs
+Konfid combine :
 
-Konfid sépare volontairement six fonctions qui deviennent dangereuses lorsqu’elles sont confondues :
+- Zero Trust;
+- moindre privilège;
+- permissions par scope;
+- authentification forte;
+- séparation des responsabilités;
+- containment progressif;
+- approbations multi-humaines pour les opérations critiques;
+- commandes privilégiées bornées;
+- audit indépendant;
+- minimisation des données;
+- fonctionnement fail-closed pour les chemins critiques.
 
-1. **Authentification** — établit qui s’est authentifié.
-2. **Autorisation** — détermine ce que ce principal peut faire.
-3. **Détection** — identifie un comportement anormal ou risqué.
-4. **Approbation** — permet à des humains autorisés d’accepter une action exceptionnelle.
-5. **Exécution** — applique une opération bornée sur le système cible.
-6. **Preuve** — conserve ce qui s’est réellement produit.
+## 1. Konfid ne devient pas un coffre contenant toutes les données
 
-Un détecteur ne devient donc pas automatiquement administrateur. Un approbateur ne reçoit pas directement des credentials d’infrastructure. Une session ne donne pas toutes les permissions. Une application ne peut pas être seule maîtresse de l’historique qui permettra ensuite de l’auditer.
-
-Cette séparation réduit le blast radius si un sous-système est compromis.
-
-## Les données restent chez leur propriétaire
-
-Konfid n’a pas besoin d’une copie complète des bases Konnaxion, Orgo ou des autres applications.
-
-Les applications exposent plutôt des faits utiles à la sécurité et des événements sémantiques. Konfid travaille principalement avec des identités, classes de ressources, scopes, décisions, signaux de risque, références de preuve et receipts.
+Konfid est un plan de contrôle. Les applications restent propriétaires de leurs données.
 
 ```text
-Données Konnaxion ── restent dans Konnaxion
-Données Orgo      ── restent dans Orgo
-Autres données    ── restent chez leur propriétaire
+Konnaxion : dossier métier
+        │
+        └─> Konfid : "P123 demande READ sur HR.RECORD dans ABC"
 
-                 Métadonnées de sécurité
-                          │
-                          ▼
-                        Konfid
+Orgo : case / workflow
+        │
+        └─> Konfid : "P450 a approuvé APR-33"
 ```
 
-Cela évite de créer un second dépôt extrêmement sensible contenant toutes les données métier de l’écosystème.
+Cette architecture évite de concentrer inutilement le contenu brut dans un nouveau système central.
 
-## Une identité forte sans dupliquer les mots de passe
+## 2. Être connecté ne donne pas automatiquement des droits
 
-Konfid ne maintient pas un deuxième système de mots de passe humains.
+L'authentification répond à : **qui es-tu?**
 
-Les utilisateurs peuvent s’authentifier via Google, Microsoft Entra ou un fournisseur souverain. kOA Identity & Trust normalise ensuite cette identité externe vers un principal stable.
+L'autorisation répond ensuite à : **que peux-tu faire, sur quoi, ici et maintenant?**
 
-Les identités sont liées avec des identifiants stables comme `issuer + subject`, jamais en fusionnant silencieusement deux comptes parce qu’ils partagent une adresse courriel.
+Une connexion Google valide n'accorde donc pas à elle seule un droit d'export, de changement de policy ou de shutdown.
 
-Une même personne peut ainsi avoir plusieurs comptes applicatifs et plusieurs adresses de rôle sans qu’ils deviennent indifférenciés.
+## 3. L'email n'est pas utilisé comme identité de sécurité
 
-## Autorisation fine
-
-Chaque accès important est évalué dans son contexte.
+Konfid préfère un identifiant stable comme :
 
 ```text
-principal
-+ action
-+ ressource
-+ scope
-+ niveau d'assurance
-+ délégation
-+ état de risque
-+ politique
-= décision
+issuer + subject
 ```
 
-Konfid peut donc exprimer des règles comme :
+Un changement d'adresse, une adresse partagée ou une role mailbox ne transforme pas silencieusement une identité en une autre.
 
-- consulter sans pouvoir exporter ;
-- gérer les dossiers de l’organisation A mais pas ceux de B ;
-- approuver uniquement pendant la durée d’un rôle précis ;
-- exiger une authentification forte récente pour certaines modifications ;
-- suspendre temporairement une capacité sans désactiver tout le compte.
+## 4. Les permissions sont bornées
 
-## Réponse proportionnelle
+Les permissions peuvent dépendre de :
 
-Une anomalie n’entraîne pas automatiquement un shutdown.
+- principal;
+- action;
+- resource class;
+- tenant;
+- organisation;
+- projet;
+- rôle;
+- délégation;
+- assurance de la session;
+- risque courant;
+- volume demandé;
+- durée.
 
-Konfid dispose de réponses progressivement plus fortes et cherche la plus petite mesure qui satisfait la politique active.
+Un droit `READ` n'implique pas automatiquement `EXPORT`, et l'accès à une organisation n'implique pas celui à une autre.
+
+## 5. L'application propriétaire garde un contrôle local
+
+Une décision centrale `ALLOW` n'est pas nécessairement la fin du contrôle.
+
+```text
+accès final = Konfid autorise
+              ET application locale autorise
+```
+
+Cette double validation limite le blast radius d'une erreur ou d'une compromission centrale.
+
+## 6. Overwatch ne possède pas de bouton root
+
+Overwatch produit des `RiskSignal`.
+
+Il ne possède pas directement l'autorité pour exécuter une opération destructive.
+
+```text
+signal
+  ↓
+policy
+  ↓
+response decision
+  ↓
+approval si nécessaire
+  ↓
+enforcement borné
+```
+
+Un faux positif ne devient donc pas automatiquement un shutdown.
+
+## 7. Le containment est progressif
 
 ```text
 observe
-→ challenge
+→ step-up authentication
 → rate limit
 → revoke session
 → suspend grant
@@ -90,78 +116,61 @@ observe
 → emergency shutdown
 ```
 
-Cela protège à la fois contre les attaques et contre une réaction excessive à un faux positif.
+Konfid privilégie la réponse la plus petite capable de contenir le risque.
 
-## Approbation humaine lorsque l’impact le justifie
+## 8. Les actions critiques ont plusieurs verrous
 
-Les opérations critiques peuvent demander plusieurs humains indépendants.
+Selon la policy, une opération peut exiger :
 
-Une politique peut imposer :
+- passkey/MFA récent;
+- plusieurs approbateurs;
+- humains distincts;
+- requester ≠ approver;
+- justification;
+- expiration;
+- scope exact;
+- revalidation juste avant exécution;
+- receipt final;
+- audit.
 
-- plusieurs approbateurs distincts ;
-- la séparation du demandeur, de l’approbateur et de l’opérateur ;
-- une authentification forte récente ;
-- une justification explicite ;
-- un scope exact ;
-- une expiration ;
-- une réévaluation finale de l’autorisation avant exécution.
+## 9. Les agents privilégiés sont limités
 
-Orgo gère le workflow, mais Konfid reste responsable de vérifier que l’approbation satisfait réellement la politique de sécurité.
+Un agent n'expose pas un shell arbitraire comme capacité normale.
 
-## Une traçabilité sémantique et légère
+Il accepte une petite allowlist d'opérations comme :
 
-Konfid peut suivre les activités importantes efficacement parce que les systèmes participants échangent de l’information structurée qui possède déjà une signification métier.
+- révoquer une session;
+- suspendre un grant;
+- isoler un service;
+- appliquer un état de sécurité connu.
 
-```text
-actor=P123
-action=employee.export
-resource_class=HR_RECORD_SET
-scope=organisation-ABC
-outcome=ALLOW
-policy=POL-17
-correlation=C-8821
-```
+Chaque commande est liée à une target, un scope, une décision et une expiration.
 
-Ces événements sont suffisamment petits pour être traités en continu tout en conservant le contexte nécessaire.
+## 10. La preuve est séparée de l'action
 
-Ils permettent aussi de corréler une même opération entre plusieurs systèmes : demande initiale, décision, approbation humaine, commande d’exécution et receipt final.
+Le système qui exécute une action ne devrait pas être seul maître de l'historique de cette action.
 
-Le but reste la responsabilité et la sécurité, pas la collecte généralisée de contenu.
+Les événements critiques sont donc transmis à une autorité d'audit distincte avec les informations nécessaires pour reconstruire la décision sans recopier tout le contenu métier.
 
-## Preuve d’audit indépendante
+## 11. La résilience est traitée comme une propriété de sécurité
 
-Les événements importants sont append-oriented et transmis à une autorité d’audit distincte.
+Konfid prévoit :
 
-Le système conserve juste assez de contexte pour établir qui a agi, quelle opération a été tentée, quelle politique a été appliquée, quelle décision a été prise et ce qui a effectivement été exécuté.
+- idempotence;
+- transactional outbox;
+- leases/fencing pour les workers;
+- retries bornés;
+- dead-letter;
+- circuit breakers;
+- bulkheads;
+- receipts;
+- reconciliation;
+- modes dégradés explicites.
 
-Il devient ainsi beaucoup plus difficile pour une application compromise d’effectuer une action non autorisée puis d’effacer seule toute trace de cette action.
-
-## Exécution privilégiée bornée
-
-Les composants d’enforcement local ne donnent pas à Konfid un shell arbitraire.
-
-Ils implémentent une petite allowlist d’actions comme la révocation d’une session, la suspension d’une capacité ou l’isolation d’un service. Les commandes incluent une cible précise, une référence de politique, une expiration, des informations d’idempotence et une corrélation.
-
-Le système cible retourne ensuite un receipt décrivant le résultat.
-
-Ce modèle est plus sûr que de distribuer de larges credentials administratifs.
-
-## Résilience
-
-Les opérations critiques utilisent des mécanismes comme l’idempotence, le transactional outbox, des retries bornés, des receipts, la réconciliation, les bulkheads et les circuit breakers.
-
-Une surcharge de télémétrie ne doit pas consommer la capacité nécessaire aux autorisations ou aux révocations. Un retry réseau ne doit pas exécuter deux fois une commande destructive. Une panne temporaire d’Orgo ne doit pas supprimer la possibilité de révoquer un credential compromis.
-
-## Évolution contrôlée
-
-Les détecteurs et politiques sont versionnés.
-
-Les faux positifs peuvent améliorer les détecteurs, mais aucun modèle d’apprentissage ne peut affaiblir silencieusement la politique. Les changements candidats sont rejoués sur l’historique, exécutés en shadow mode, qualifiés indépendamment, déployés en canary puis promus de manière contrôlée.
+Une surcharge analytique ne doit pas supprimer la capacité de refuser ou révoquer un accès critique.
 
 ## Invariant central
 
-L’invariant le plus important est :
+> **Aucun composant ne doit pouvoir authentifier, autoriser, approuver, exécuter et effacer la preuve d'une action critique à lui seul.**
 
-> **Aucun composant ne doit pouvoir authentifier, autoriser, approuver, exécuter et effacer la preuve d’une action critique à lui seul.**
-
-Cela ne rend pas toute compromission impossible. Cela rend beaucoup plus difficile sa transformation en autorité illimitée et silencieuse.
+C'est cette séparation — combinée à la minimisation des données — qui constitue la principale défense architecturale de Konfid.
