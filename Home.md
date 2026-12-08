@@ -1,6 +1,14 @@
 # Konfid — Is It Secure? Are the Data Protected?
 
-**Yes — by design, Konfid follows modern security practices and, above all, adds architectural boundaries that significantly reduce data exposure.**
+> **December 7, 2026 snapshot update.** Konfid 0.3.0 remains a production candidate. Branch 08 identifies an unresolved production transport/schema decision between Konfid and kOA policy runtime.
+
+- [Policy Runtime Bridge](Policy-Runtime-Bridge)
+- [Architecture multilingue cible](Architecture-multilingue-cible)
+
+**Code snapshot status (October 27, 2026):** The 0.3.0 implementation is a production candidate, not a security-certified deployment; security claims must distinguish code controls from operational guarantees. See [Source-verified code status — October 27, 2026](Code-Status-2026-10-27) for source evidence and limitations.
+
+
+**Konfid implements a defense-in-depth security architecture, but deployment security depends on configuration, integrations, review and validation. The source snapshot is a production candidate, not an independent security certification.**
 
 The short answer is:
 
@@ -242,3 +250,7 @@ The final security of a deployment still depends on its actual configuration, ke
 - [Security Boundaries](Security-Boundaries)
 - [Standards and Assurance](Standards-and-Assurance)
 - [Semantic Activity and Audit](Semantic-Activity-and-Audit)
+
+## Contrôle des intégrations (27 octobre 2026)
+
+Voir [[Integration-Verification-2026-10-27]] pour les versions et frontières des dépôts satellites, avec preuves et limites.

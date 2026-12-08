@@ -156,3 +156,23 @@ This model reduces:
 - the risk of overly verbose logs;
 - unnecessary transfers between services;
 - the compliance and retention surface.
+
+## Référence propriétaire — snapshot du 7 décembre 2026
+
+Owner policy bridge boundary; not production authorization.
+
+### Branch 08 — Konfid to kOA Governance Policy Runtime boundary
+
+**Status:** `SPEC_DECISION_REQUIRED` for the production transport adapter. This document records observed interfaces, not an adopted bridge.
+
+### Observed Konfid producer/consumer expectation
+
+`src/konfid/adapters/policy.py::KoaPolicyEngine` currently calls HTTP `POST /v1/evaluate` with one of these shapes:
+
+- `{"kind":"access","context": <Konfid AccessRequest>}` and expects `AccessResponse` fields `decision_id`, `decision`, `policy`, `reason_codes`, `obligations`, and for `ALLOW` a timezone-aware `valid_until` strictly within 60 seconds.
+- `kind=control` with tenant/actor/action/target/scope and assurance context;
+- `kind=response` with requester/operation/target/scope, assurance and approval context.
+
+Invalid/malformed positive responses, missing short TTL, unavailable policy or unsupported decision values are blocked. Production settings require the `koa` engine; no fallback to development policy is permitted.
+
+Source du dépôt : `docs/BRANCH08_POLICY_BRIDGE.md` (extrait documentaire ; les résultats de test mentionnés sont ceux de la source, non réexécutés pour cette mise à jour).

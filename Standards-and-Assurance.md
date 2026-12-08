@@ -1,5 +1,7 @@
 # Security Standards and Assurance
 
+> **December 7, 2026 update:** Konfid 0.3.0 remains a production candidate. Branch 08 identifies an unresolved production transport/schema decision between Konfid and kOA policy runtime. See [Policy Runtime Bridge](Policy-Runtime-Bridge). Dated evidence below retains its original scope.
+
 ## Short answer
 
 Konfid is designed to align with **current security standards and practices** applicable to a distributed identity, authorization, and control architecture.

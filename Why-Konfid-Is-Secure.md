@@ -1,5 +1,19 @@
 # Why Konfid Is Secure
 
+## Fail-closed policy adapter and remaining integration gate
+
+The code's `KoaPolicyEngine.evaluate_access` calls `/v1/evaluate` with an access context, parses an `AccessResponse`, checks its decision vocabulary and validates the response. Upstream unavailability yields `BLOCKED` with `POLICY_UNAVAILABLE`; malformed or invalid responses yield `BLOCKED` with `POLICY_RESPONSE_INVALID`. Control and response methods likewise block on those conditions. These are local implementation properties, not evidence of an interoperable production service.
+
+Branch 08 still needs a production transport/schema decision: a native governance response must not be misread as an access ALLOW, and a future ALLOW must remain short-lived. Audit export and response receipts must be qualified with their actual owners. See [Policy Runtime Bridge](Policy-Runtime-Bridge).
+
+### Snapshot code landmarks (static review)
+
+- `src/konfid/adapters/policy.py` — `PolicyEngine`, `LocalPolicyEngine`, `KoaPolicyEngine`, `get_policy_engine`
+- `tests/test_branch08_koa_policy_bridge.py` — `test_native_governance_policy_response_is_not_misread_as_an_access_allow`, `test_konfid_requires_short_lived_policy_allow_after_any_future_adapter`
+- `tests/test_production_invariants.py` — `test_audit_chain_detects_tampering`, `test_mutation_and_local_audit_can_rollback_together`, `test_outbox_dead_letters_after_max_attempts`, `test_approver_role_must_cover_request_scope`
+
+Owner documentation: `docs/ARCHITECTURE.md`, `docs/INTEGRATIONS.md`. Test files are present in the snapshot; their execution was not repeated for this wiki review.
+
 ## The simple answer
 
 **Because security is not entrusted to a single component, and because sensitive data is not unnecessarily centralized.**

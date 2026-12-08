@@ -1,5 +1,41 @@
 # Security Boundaries
 
+## Enforcement, approval and audit are distinct decisions
+
+IdPs authenticate humans; applications own sessions and business data; Konfid maps principals and grants. In production mode the kOA Governance Policy Runtime is the policy authority, while the application PEP enforces the decision on its own data. An `ALLOW` is not a new session or durable unrestricted grant; a policy failure must not fall back to the development engine.
+
+Overwatch supplies risk signals only. Response selects minimal containment; Orgo coordinates human approval but Konfid checks approver identity, role, scope, digest and quorum independently. Persist approval and response commands before network delivery; use at-least-once delivery, idempotency, receipts and reconciliation. Local chained audit records commit with local state and export asynchronously to the authoritative Audit Broker. Backlog is an operational security signal.
+
+The production transport/schema decision in Branch 08 remains open; the presence of adapters and tests does not certify deployment. See [Policy Runtime Bridge](Policy-Runtime-Bridge).
+
+### Snapshot code landmarks (static review)
+
+- `src/konfid/services/access.py` — `create_resource_class`, `create_grant`, `create_delegation`, `evaluate_access`
+- `src/konfid/services/approval.py` — `upsert_policy`, `get_policy`, `create_request`, `approver_eligible`
+- `src/konfid/services/response.py` — `propose`, `authorize_after_approval`, `dispatch`, `reconcile`
+- `src/konfid/services/audit_export.py` — `export_pending`
+- `src/konfid/adapters/policy.py` — `PolicyEngine`, `LocalPolicyEngine`, `KoaPolicyEngine`, `get_policy_engine`
+- `tests/test_branch08_koa_policy_bridge.py` — `test_native_governance_policy_response_is_not_misread_as_an_access_allow`, `test_konfid_requires_short_lived_policy_allow_after_any_future_adapter`
+- `tests/test_production_invariants.py` — `test_audit_chain_detects_tampering`, `test_mutation_and_local_audit_can_rollback_together`, `test_outbox_dead_letters_after_max_attempts`, `test_approver_role_must_cover_request_scope`
+
+Owner documentation: `docs/ARCHITECTURE.md`, `docs/INTEGRATIONS.md`. Test files are present in the snapshot; their execution was not repeated for this wiki review.
+
+## Snapshot contract reference
+
+[Contract shapes in the snapshot](Snapshot-Contract-Reference). Documented candidate API; no production assurance or proof of the unresolved policy-runtime bridge.
+
+**Snapshot references:** `openapi.json`.
+
+
+> **December 7, 2026 update:** Konfid 0.3.0 remains a production candidate. Branch 08 identifies an unresolved production transport/schema decision between Konfid and kOA policy runtime. See [Policy Runtime Bridge](Policy-Runtime-Bridge). Dated evidence below retains its original scope.
+
+## October 27, 2026 — source-verified update
+
+The older sections below are retained for context; read the current code-backed checkpoint: [Source-verified code status — October 27, 2026](Code-Status-2026-10-27).
+
+**The 0.3.0 implementation is a production candidate, not a security-certified deployment; security claims must distinguish code controls from operational guarantees.**
+
+
 Konfid's boundaries are designed to answer a concrete question: **what information actually needs to cross each control point?**
 
 ## 1. Identity boundary
