@@ -1,3 +1,6 @@
+<!-- koa-wiki-source-review-20261223:navigation -->
+- [Source review — 23 December 2026](Etat-du-snapshot-2026-12-23)
+
 ### Konfid
 
 - [Is It Secure?](Home)

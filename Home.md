@@ -1,5 +1,11 @@
 # Konfid — Is It Secure? Are the Data Protected?
 
+<!-- koa-wiki-source-review-20261223:begin -->
+> **Source review — 23 December 2026.** The captured source continues the Branch 08 policy-runtime boundary; the unresolved deployment gate remains explicit.
+>
+> **Version/scope: ** 0.3.0 (production candidate, no independent security certification). See [Source review — 23 December 2026](Etat-du-snapshot-2026-12-23) for sources, limitations and dated evidence.
+<!-- koa-wiki-source-review-20261223:end -->
+
 > **December 7, 2026 snapshot update.** Konfid 0.3.0 remains a production candidate. Branch 08 identifies an unresolved production transport/schema decision between Konfid and kOA policy runtime.
 
 - [Policy Runtime Bridge](Policy-Runtime-Bridge)

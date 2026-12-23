@@ -1,5 +1,9 @@
 # Policy Runtime Bridge
 
+<!-- koa-wiki-source-review-20261223:topic -->
+> **23 December 2026 source update.** Konfid provides identity bindings, scoped authorization, risk detection and auditable containment/approval. Other domain systems retain their own data. [Source review — 23 December 2026](Etat-du-snapshot-2026-12-23).
+
+
 **December 7, 2026 snapshot review.** Konfid 0.3.0 remains a production candidate. Branch 08 identifies an unresolved production transport/schema decision between Konfid and kOA policy runtime.
 
 ## Observed contract mismatch
